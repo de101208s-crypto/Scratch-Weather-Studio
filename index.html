@@ -140,7 +140,7 @@
     .sc-monitor-row-value-editing .sc-monitor-row-value-outer {
       background-color: #e25b27;
     }
-    html,body{width:100%;height:100%;margin:0!important;padding:0!important;overflow:hidden!important;background:#101c33!important;overscroll-behavior:none}#app{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:hidden!important}.sc-root{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;touch-action:none!important}.sc-root canvas{touch-action:none!important}#weather-hud{position:fixed;z-index:10000;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px);display:flex;flex-direction:row;align-items:flex-start;gap:10px;pointer-events:none}.weather-legend{display:block;flex:0 0 auto;width:clamp(88px,24vw,128px);height:auto;max-height:45dvh;object-fit:contain;filter:drop-shadow(0 2px 5px #0009);pointer-events:none}#weather-tabs{position:fixed;z-index:10001;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);transform:translateX(-50%);display:flex;gap:4px;width:min(calc(100vw - 24px),480px);padding:4px;border:1px solid #6a6a6a;border-radius:12px;background:#3a3a3a;backdrop-filter:blur(8px);pointer-events:auto}.weather-tab{flex:1;min-width:0;min-height:44px;padding:8px 6px;border:0;border-radius:8px;background:transparent;color:#fff;font:inherit;font-size:clamp(12px,3vw,15px);font-weight:700;white-space:nowrap;touch-action:manipulation;cursor:pointer}.weather-tab[aria-pressed="true"]{background:#367eb8;color:#fff}.weather-tab:focus-visible{outline:2px solid #fff;outline-offset:1px}
+    html,body{width:100%;height:100%;margin:0!important;padding:0!important;overflow:hidden!important;background:#101c33!important;overscroll-behavior:none}#app{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:hidden!important}.sc-root{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;touch-action:none!important}.sc-root canvas{touch-action:none!important}#weather-hud{position:fixed;z-index:10000;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px);display:flex;flex-direction:row;align-items:flex-start;gap:10px;pointer-events:none}.weather-legend{display:block;flex:0 0 auto;width:clamp(88px,24vw,128px);height:auto;max-height:45dvh;object-fit:contain;filter:drop-shadow(0 2px 5px #0009);pointer-events:none}#weather-layer{flex:0 0 auto;width:48px;height:48px;padding:0;border:0;background:transparent;pointer-events:auto;touch-action:manipulation;cursor:pointer}#weather-layer img{display:block;width:100%;height:100%;pointer-events:none}#weather-layer:active{filter:brightness(.6)}#weather-layer:focus-visible{outline:2px solid #fff;outline-offset:2px}
   </style>
   <meta name="theme-color" content="#101c33">
   
@@ -296,13 +296,11 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
    const hud=document.createElement('div');hud.id='weather-hud';
    const legend=document.createElement('img');legend.className='weather-legend';legend.alt='凡例';hud.appendChild(legend);document.body.appendChild(hud);
    const choices=[['0000','雨雲'],['1000','気温'],['0100','降水'],['0001','風']];
-   const tabs=document.createElement('div');tabs.id='weather-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','天気レイヤー');
-   const tabButtons=choices.map(([key,label])=>{
-     const button=document.createElement('button');button.type='button';button.className='weather-tab';button.textContent=label;button.setAttribute('aria-pressed','false');
-     button.addEventListener('click',()=>{const v=variable();if(!v)return;v.value=key;refreshUI();});
-     tabs.appendChild(button);return [key,button];
-   });
-   document.body.appendChild(tabs);
+   const layerButton=document.createElement('button');layerButton.type='button';layerButton.id='weather-layer';
+   const layerIcon=document.createElement('img');layerIcon.alt='';layerIcon.src='data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIzMyIgaGVpZ2h0PSIzMyIgdmlld0JveD0iMCwwLDMzLDMzIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjIzLjUsLTE2My41KSI+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aXNQYWludGluZ0xheWVyJnF1b3Q7OnRydWV9IiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1kYXNoYXJyYXk9IiIgc3Ryb2tlLWRhc2hvZmZzZXQ9IjAiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTogbm9ybWFsIj48cGF0aCBkPSJNMjI1Ljc1LDE2My43NWgyOC41YzEuMTA1LDAgMiwwLjg5NSAyLDJ2MjguNWMwLDEuMTA1IC0wLjg5NSwyIC0yLDJoLTI4LjVjLTEuMTA1LDAgLTIsLTAuODk1IC0yLC0ydi0yOC41YzAsLTEuMTA1IDAuODk1LC0yIDIsLTJ6IiBmaWxsPSIjM2EzYTNhIiBzdHJva2U9IiM2YTZhNmEiIHN0cm9rZS13aWR0aD0iMC41IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTI0MCwxNzYuOWw5LDYuNGwtOSw2LjRsLTksLTYuNHoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U4ZThlOCIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjQwLDE3MC4zbDksNi40bC05LDYuNGwtOSwtNi40eiIgZmlsbD0iIzVkYWVlOCIgc3Ryb2tlPSIjZThlOGU4IiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvZz48L2c+PC9zdmc+';layerButton.appendChild(layerIcon);
+   layerButton.setAttribute('aria-label','レイヤー切り替え');
+   layerButton.addEventListener('click',()=>{const v=variable();if(!v)return;const i=choices.findIndex(([key])=>key===String(v.value));v.value=choices[(i+1)%choices.length][0];refreshUI();});
+   hud.appendChild(layerButton);
    let layer=null,wrap=null,panX=0,panY=0,zoom=1,fitScale=1,userZoom=1,drag=null,pointers=new Map(),pinch=null,lastLayout=null;
    const targets=()=>window.vm?.runtime?.targets||[];
    const uiSprites=()=>{const a=targets(),out=[];for(const [name,x,y] of [['Sprite1',-195.904326312772,104.044470117882],['Sprite3',-133.465588183506,157.338328981825]]){let t=a.find(q=>q.sprite?.name===name);if(!t)t=a.find(q=>!q.isStage&&Math.abs(q.x-x)<3&&Math.abs(q.y-y)<3);if(t&&!out.includes(t))out.push(t);}return out;};
@@ -310,7 +308,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
    const hideOriginalUI=()=>{for(const t of uiSprites()){if(!t.__weatherUIHidden&&typeof t.setVisible==='function'){const set=t.setVisible.bind(t);t.setVisible=()=>set(false);t.__weatherUIHidden=true;}if(t.setVisible)t.setVisible(false);else{t.visible=false;window.vm?.renderer?.updateDrawableVisible?.(t.drawableID,false);}}};
    const refreshUI=()=>{
      hideOriginalUI();
-     const v=variable();if(v){const key=String(v.value);if(art[key]&&legend.dataset.key!==key){legend.src=art[key];legend.dataset.key=key;}for(const [tabKey,button] of tabButtons)button.setAttribute('aria-pressed',String(tabKey===key));}
+     const v=variable();if(v){const key=String(v.value);if(art[key]&&legend.dataset.key!==key){legend.src=art[key];legend.dataset.key=key;}const current=choices.find(([k])=>k===key);if(current){layerButton.title=current[1];layerButton.setAttribute('aria-label','レイヤー切り替え（現在: '+current[1]+'）');}}
    };
    const clampPan=()=>{
      if(!layer||!wrap)return;
